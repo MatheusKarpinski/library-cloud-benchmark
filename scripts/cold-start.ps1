@@ -9,6 +9,7 @@
   nos ultimos minutos (so informativo, as metricas atrasam 1 a 2 minutos); envia -Requests requisicoes seguidas
   a cada servico (a primeira e a "fria", as seguintes sao "aquecidas") e cronometra cada uma.
   A ordem dos servicos alterna a cada rodada. O banco precisa estar ligado e o PC nao pode entrar em repouso.
+  Com -StartRound N, retoma a partir da rodada N (mesmo -Tag; o CSV continua a ser preenchido).
   Resultados em results\azure\<Tag>\rodadas.csv.
 
 .EXAMPLE
@@ -18,6 +19,7 @@
 [CmdletBinding()]
 param(
     [int]$Rounds = 5,
+    [int]$StartRound = 1,
     [int]$IdleMinutes = 15,
     [int]$Requests = 3,
     [string]$Tag = "coldstart",
@@ -82,7 +84,7 @@ function Invoke-Medido([string]$url) {
 }
 
 Write-Host ("Cold start: {0} rodadas, {1} min de espera, {2} requisicoes por servico. Nao use este PC para acessar as APIs durante a espera." -f $Rounds, $IdleMinutes, $Requests)
-for ($rodada = 1; $rodada -le $Rounds; $rodada++) {
+for ($rodada = $StartRound; $rodada -le $Rounds; $rodada++) {
     for ($m = $IdleMinutes; $m -gt 0; $m--) {
         Write-Host ("rodada {0}/{1}: aguardando sem acessar, faltam {2} min" -f $rodada, $Rounds, $m)
         Start-Sleep -Seconds 60

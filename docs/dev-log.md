@@ -141,3 +141,9 @@
 - **Decisões do autor:** 3 repetições; campanha principal em 28/11 e cold start em 29/11.
 - **Ajuste:** pré-alocação de usuários virtuais do k6 igual à taxa (mínimo 5). **Escrito, não testado:** `scripts/consolidar-resultados.ps1`.
 - **Pendências:** conferir a série por minuto das conexões e do banco; campanha principal; cold start; consolidar; parar o banco ao fim de cada sessão.
+
+## Registro de 28/11/2026 — conferência da calibração e início da campanha
+
+- **Conferido (informado pelo autor):** `consolidar-resultados.ps1` funcionou (4 linhas, `consolidado-por-execucao.csv` e `consolidado-por-grupo.csv`); série por minuto de réplicas, instâncias, conexões e CPU do banco (detalhes em `experiment-plan.md`).
+- **Ajuste:** `run-battery.ps1` ganhou `-IdleBetweenBlocksMinutes` (espera sem acesso antes de cada bloco repetição x teste). Escrito, não testado.
+- **Pendência aberta:** as conexões no banco durante o Functions (110 a 176) superam o esperado; consultar o Application Insights depois da campanha.
