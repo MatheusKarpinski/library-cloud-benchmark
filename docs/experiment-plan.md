@@ -17,7 +17,7 @@ Comparar Azure Container Apps e Azure Functions (Flex Consumption) com o mesmo n
 | Efeito do horário e da ordem | a ordem dos alvos alterna a cada repetição |
 | Recursos equivalentes | Container App com 1 vCPU e 2 GiB (0 a 5 réplicas); Functions com instância de 2.048 MB (1 CPU, segundo a documentação) e máximo de 5 instâncias. **Não se confirmou na execução:** o Functions escalou a 22 a 31 instâncias com `maximumInstanceCount` 5 (ver `experimental-results.md`, seção 6) |
 | Banco | o mesmo servidor (General Purpose D2ds_v5); suas métricas têm a mesma definição para os dois |
-| Regras de escala | as padrão de cada plataforma, **não ajustadas** (fazem parte da arquitetura); valores efetivos: Functions (`az functionapp scale config show`, 29/11/2026): `maximumInstanceCount` 5, `instanceMemoryMB` 2048, `alwaysReady` vazio; Container App (`az containerapp show`): **a registrar** |
+| Regras de escala | as padrão de cada plataforma, **não ajustadas** (fazem parte da arquitetura); valores efetivos: Functions (`az functionapp scale config show`, 29/11/2026): `maximumInstanceCount` 5, `instanceMemoryMB` 2048, `alwaysReady` vazio; Container App (`az containerapp show`, 29/11/2026): `minReplicas` 0, `maxReplicas` 5, `rules` nulo (nenhuma regra de escala personalizada), `cooldownPeriod` 300 s, `pollingInterval` 30 s |
 | Relógio | sincronizar o relógio do PC com o servidor antes da campanha (desvio medido em 27/11/2026: PC adiantado 3 min 43 s) |
 
 ## O que se compara e o que só se descreve

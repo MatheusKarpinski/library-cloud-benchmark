@@ -13,7 +13,7 @@ Nada aqui é recomendação de arquitetura. Onde a causa de um resultado **não 
 | Ordem e espera | alvos em sequência, nunca juntos; ordem alternada a cada repetição; dentro de cada bloco (repetição e teste), as execuções seguem low, medium, high, cada nível primeiro em um alvo e depois no outro; 8 min sem acesso antes de cada bloco; 30 s entre execuções do mesmo bloco |
 | Estado inicial de cada execução | só a primeira execução de cada bloco parte de zero depois dos 8 min de espera; as seguintes partem com o que sobrou das anteriores. Pela métrica `Replicas`, o Container App tinha, nos 3 min antes de cada execução: 0 réplicas em todas as `low` (em leitura `low`, repetição 3, a série foi 5, 2 e 0: o Container App ainda estava voltando a zero), 2 a 5 em `medium` e 5 em `high`. Para o Functions o estado inicial não foi verificado (`InstanceCount` subnotifica, seção 6) |
 | Gerador de carga | o PC do autor (Windows 10), para os dois alvos, pela internet doméstica; desvio de relógio medido pelo script: 3 s |
-| Ambientes | Container App 1 vCPU e 2 GiB (0 a 5 réplicas); Function App Flex Consumption, instância de 2.048 MB, `maximumInstanceCount` 5, 0 instâncias sempre prontas; mesmo PostgreSQL (General Purpose D2ds_v5, 10.000 livros no início) |
+| Ambientes | Container App 1 vCPU e 2 GiB (0 a 5 réplicas; sem regra de escala personalizada, `cooldownPeriod` 300 s e `pollingInterval` 30 s); Function App Flex Consumption, instância de 2.048 MB, `maximumInstanceCount` 5, 0 instâncias sempre prontas; mesmo PostgreSQL (General Purpose D2ds_v5, 10.000 livros no início) |
 | Cold start | `cold-start.ps1 -Rounds 5 -IdleMinutes 15 -Tag coldstart`; rodada 2 refeita (ver seção 5) |
 | Sonda de escala | uma execução extra de escrita `high` no Functions, em 29/11/2026 (seção 6) |
 
@@ -115,5 +115,4 @@ Requisições seguintes (aquecidas, 10 por serviço): Container App 35 a 41 ms (
 ## 8. Pendências
 
 - Custo real por recurso (Gerenciamento de Custos; os dados de 28 e 29/11 podem levar cerca de 24 h para aparecer).
-- Valores efetivos de escala do Container App (`az containerapp show`) e `az version`.
 - Exportar as evidências antes de apagar o grupo de recursos.
