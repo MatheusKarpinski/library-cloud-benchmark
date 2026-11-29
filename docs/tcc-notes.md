@@ -93,6 +93,10 @@ Revisar as fontes diretamente antes de citar; as páginas da Microsoft mudam com
 | C43 | Métricas de plataforma do servidor PostgreSQL (lista obtida pelo autor em 27/11/2026): `cpu_percent`, `memory_percent`, `active_connections`, `max_connections`, `connections_failed`, `tps`, `iops`, `disk_iops_consumed_percentage`, `storage_percent`, `network_bytes_egress`, entre outras | Observado na execução (autor) | saída de `az monitor metrics list-definitions`; agregações e unidades **NÃO CONSULTADAS** |
 | C37 | Pagamento conforme o uso do Azure: cobrança mensal em atraso; com cartão, a cobrança automática ocorre em até 10 dias após o fim do período; os orçamentos do Azure Cost Management são avisos (limite suave); o preço em reais exibido é referência (câmbio e IOF). O fechamento exato da fatura do autor **NÃO FOI VERIFICADO** | [DOC] (trechos obtidos por busca) | https://learn.microsoft.com/azure/cost-management-billing/understand/review-individual-bill · https://learn.microsoft.com/azure/cost-management-billing/understand/pay-bill |
 | C38 | Azure Functions Flex Consumption disponível em Brazil South desde maio de 2025 (anúncio de disponibilidade geral de novas regiões). Um artigo antigo de suporte de terceiros diz o contrário; a confirmação final depende de `az functionapp list-flexconsumption-locations` na assinatura do autor | [DOC secundária] (Azure Updates e blog); **NÃO VERIFICADO** na assinatura | https://techcommunity.microsoft.com/blog/appsonazureblog/-/4414655 |
+| C44 | Campanha de carga no Azure (28/11/2026): 36 execuções k6 nos dois alvos; níveis `low` e leitura `medium` sem falhas; leitura `high` com CPU do banco de cerca de 90% nos dois alvos; escrita `high` com 40/0/0 descartadas no Container App e 51/181/16.600 no Functions; escrita `medium` no Container App com falhas e requisições de 30 e 60 s em 2 de 3 repetições | Observado na execução (autor) | `execucoes.csv`, 36 `.summary.json`, `metricas-final` (tabelas em `experimental-results.md`) |
+| C45 | Cold start (5 rodadas válidas, 15 min sem acesso): primeira requisição média de 23,8 s no Container App (21,1 a 28,0 s) e de 2,0 s no Functions (1,9 a 2,1 s); aquecidas, 37,7 ms e 43,4 ms | Observado na execução (autor) | `rodadas.csv`; rodada 2 original com `status -1` (T-024) excluída |
+| C46 | Functions Flex com `maximumInstanceCount` 5 (`az functionapp scale config show`) chegou a 31 instâncias simultâneas (Application Insights, `dcount(cloud_RoleInstance)`; soma de requisições igual à do k6); `InstanceCount` do Azure Monitor mostrou 1 a 2; reproduzido na sonda de 29/11/2026 | Observado na execução (autor) | `instancias-functions.csv`, saída da consulta por instância, `sonda-escala\`; causa **não determinada** (T-025) |
+| C47 | Documentação de escala orientada a eventos: um app só escala até o máximo permitido pelo plano e é possível definir um máximo menor para limitar a escala | [DOC] (trecho obtido por busca em 29/11/2026; a página completa **não** foi aberta; outros detalhes da página, como limites padrão por plano, **não** foram verificados) | https://learn.microsoft.com/azure/azure-functions/event-driven-scaling |
 
 ## D. Decisões de projeto (não são recomendações da literatura)
 
@@ -100,13 +104,13 @@ Java 21; Maven multi-módulo; JDBC puro; Spring Boot 4.1.1 no container; UUID ge
 
 ## E. Hipóteses a testar (sem comprovação ainda)
 
-- H1: o cold start do Java no Functions e a inicialização do Spring Boot no Container Apps contribuem de forma diferente para a latência da primeira requisição.
-- H2: o limite de conexões do PostgreSQL pode limitar a escala observada antes da plataforma.
+- H1: o cold start do Java no Functions e a inicialização do Spring Boot no Container Apps contribuem de forma diferente para a latência da primeira requisição. *Parcialmente observada (C45): a primeira requisição levou cerca de 12 vezes mais no Container App; a contribuição de cada componente (imagem, JVM, Spring, conexão com o banco) **não** foi medida.*
+- H2: o limite de conexões do PostgreSQL pode limitar a escala observada antes da plataforma. *Não observada: o máximo foi de 188 conexões, contra o limite de 859 (C44, C46); o que limitou a leitura `high` foi a CPU do banco (cerca de 90%).*
 - H3: o tempo até uma falha de banco ser reportada ao cliente fica próximo de `DB_CONNECTION_TIMEOUT_MS` (5000 ms por padrão); não medido.
 
 ## F. Resultados medidos
 
-Nenhuma medição de **desempenho** até o momento.
+**Medições de desempenho (28 e 29/11/2026, informadas pelo autor)** — [MEDIDO]: campanha de 36 execuções, cold start de 5 rodadas e uma sonda de escala; resultados, limitações e pontos sem causa determinada em `experimental-results.md` e fontes C44 a C47. Pendente: custo real.
 
 **Observações funcionais (Etapa 5, 14/11/2026, informado pelo autor)** — [MEDIDO como observação funcional, não de desempenho]:
 - O Azure Functions local (Core Tools 4.16.0, runtime 4.1054.250.26428, JDK Oracle 21.0.9, Windows) executou a API Java 21 com Jackson 3.

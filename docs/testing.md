@@ -258,3 +258,11 @@ Arquivos de resultados dos itens 7 a 10: `results\azure\*.summary.json`. Em toda
 - Os smokes (5 iterações/s por 30 s) **não são medição de desempenho** e as latências **não comparam** container e Functions: gerador na máquina do autor, rede de internet, primeira chamada com possível cold start, uma execução de cada.
 - A diferença de uma iteração (151 e 150) é a variação do executor de taxa constante já observada na Etapa 7.
 - Não executados: níveis `low`, `medium` e `high` no Azure; `-Profile ramp` no Azure; cenário de cold start controlado. As métricas do Azure Monitor foram conferidas na Etapa 8 (`observability.md`).
+
+## Etapa 10 — campanha de carga no Azure (TESTADO e MEDIDO; informado pelo autor em 28 e 29/11/2026)
+
+- **Scripts exercitados na execução real:** `run-battery.ps1` (campanha completa de 36 execuções, com espera entre blocos), `cold-start.ps1` (5 rodadas; retomada por `-StartRound`), `export-azure-metrics.ps1` (janela por datas), `consolidar-resultados.ps1` e `run-k6.ps1` (sonda isolada com `-BaseUrl` e `-OutDir`). A retomada por `-StartAt` do `run-battery.ps1` **não** foi exercitada (a campanha não foi interrompida).
+- **Resultado dos scripts:** todos funcionaram; o `cold-start.ps1` registrou a falha local de uma rodada (T-024) sem interromper as demais.
+- **Resultados experimentais:** em `experimental-results.md` (tabelas, observações e limitações). Os testes de carga **não** são testes funcionais: os controles de justiça e os limites estão em `experiment-plan.md`.
+- **Verificação de dados:** a soma das requisições por instância no Application Insights (161.383) igualou o total do k6 na execução usada para contar as instâncias do Functions.
+

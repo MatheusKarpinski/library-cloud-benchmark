@@ -21,7 +21,8 @@ e em **Azure Functions** (Flex Consumption), e submetida aos mesmos testes de ca
 | 7 | Scripts de carga com k6 (leitura e escrita), níveis configuráveis e exportação de resultados | **Testada** localmente em 20/11/2026 (smokes de leitura e escrita nos alvos `image` e `functions`, perfil `ramp` e alvo parado; k6 v2.4.0; informado pelo autor em `docs/testing.md`) |
 | 8 | Monitoramento com Azure Monitor | **Testada** em 26/11/2026 (lista efetiva de métricas, escala a zero e exportação para arquivos locais; ver `docs/observability.md`) |
 | 9 | Implantação no Azure: Container Apps e Functions Flex com o mesmo PostgreSQL gerenciado | **Implantada e testada** em 25/11/2026 (smoke de 42 cenários idêntico ao local nos dois; k6 smoke de leitura e escrita nos dois; ver `docs/deployment.md` e `docs/testing.md`) |
-| 10–11 | Experimentos, documentação final | Não iniciadas |
+| 10 | Experimentos: campanha de carga (36 execuções k6), cold start (5 rodadas) e sonda de escala | **Executada e medida** em 28 e 29/11/2026 (resultados em `docs/experimental-results.md`; custo real e análise final pendentes) |
+| 11 | Documentação final | Não iniciada |
 
 Documentação completa e atualizada a cada etapa em [`docs/`](docs/README.md).
 

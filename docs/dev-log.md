@@ -147,3 +147,18 @@
 - **Conferido (informado pelo autor):** `consolidar-resultados.ps1` funcionou (4 linhas, `consolidado-por-execucao.csv` e `consolidado-por-grupo.csv`); série por minuto de réplicas, instâncias, conexões e CPU do banco (detalhes em `experiment-plan.md`).
 - **Ajuste:** `run-battery.ps1` ganhou `-IdleBetweenBlocksMinutes` (espera sem acesso antes de cada bloco repetição x teste). Escrito, não testado.
 - **Pendência aberta:** as conexões no banco durante o Functions (110 a 176) superam o esperado; consultar o Application Insights depois da campanha.
+
+## Registro de 28/11/2026 (tarde e noite) — campanha principal
+
+- **Executado (informado pelo autor):** `run-battery.ps1 -Repetitions 3 -Tag campanha -IdleBetweenBlocksMinutes 8` (opção A, sem encadear o cold start), de 20:18:12Z a 22:55:55Z; 36 execuções, todas concluídas. Todas as etapas anteriores já estavam commitadas (último commit: o da campanha, `etapa10-campanha`). Relógio do PC alinhado com o servidor (desvio medido pelo script: 3 s).
+- **Exportação das métricas:** uma primeira exportação no minuto do fim da campanha ficou sem as últimas execuções (atraso do Azure Monitor); refeita depois, com a janela de 20:15:12Z a 23:05:55Z (`metricas-final`). O trecho de datas do bloco de exportação foi **TESTADO**. `consolidar-resultados.ps1` rodou sobre a campanha.
+- **Resultados:** em `experimental-results.md`. Pontos sem causa determinada: escrita `medium` no Container App (repetições 1 e 2: requisições de 30 e 60 s e falhas), escrita `high` no Functions (repetição 3: 16.600 descartadas), deslocamento de cerca de 110 ms em três execuções, e a CPU do banco de cerca de 90% em toda leitura `high`.
+
+## Registro de 28 e 29/11/2026 — cold start, instâncias do Functions e sonda
+
+- **Cold start (informado pelo autor):** `cold-start.ps1 -Rounds 5 -IdleMinutes 15 -Tag coldstart`. A rodada 2 falhou por completo (`status -1`, T-024) e foi refeita com `-Rounds 2 -StartRound 2` (01:27Z de 29/11); as linhas com falha ficaram no `rodadas.csv` e não entram nas estatísticas. 5 rodadas válidas: primeira requisição média de 23,8 s (Container App) e 2,0 s (Functions).
+- **Instâncias do Functions:** a consulta ao Application Insights (`instancias-functions.csv`, 67 minutos com tráfego) mostrou 22 a 31 instâncias nas execuções `high` e 11 a 13 na escrita `medium`; a consulta por instância confirmou 31 simultâneas na escrita `high`, repetição 1. `az functionapp scale config show` informou `maximumInstanceCount` 5; `DB_POOL_MAX` 5. A divergência está registrada em T-025 e em `experimental-results.md`.
+- **Sonda de escala (29/11/2026, 02:39Z):** uma execução extra de escrita `high` no Functions; 25 a 30 instâncias de novo; 0% de falhas, 57 descartadas, p95 de 37,2 ms.
+- **Encaminhamento proposto (a confirmar pelo autor):** manter os resultados da campanha e registrar a escala acima do máximo como achado e limitação, sem repetir os testes; elevar o teto do Container App para repetir os níveis altos fica como trabalho futuro.
+- **Pendências:** custo real (Gerenciamento de Custos, depois de cerca de 24 h); `az containerapp show` e `az version`; parar o banco; revisar os ADR 016, 020, 022 e 023 e decidir 007, 011 e 012; exportar as evidências e decidir o momento de apagar o grupo de recursos; análise e escrita dos resultados para a entrega de 02/12/2026.
+

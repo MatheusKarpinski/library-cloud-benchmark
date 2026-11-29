@@ -1,6 +1,6 @@
 # Plano dos experimentos (Etapa 10)
 
-Status: **PLANEJADO**; `scripts/run-battery.ps1`, `scripts/cold-start.ps1` e `scripts/export-azure-metrics.ps1` foram **TESTADOS em testes curtos** em 27/11/2026 (resultados abaixo). Decisões marcadas como **[DECISÃO PENDENTE]** dependem do autor.
+Status: **EXECUTADO e MEDIDO** em 28 e 29/11/2026 (campanha principal, cold start e sonda de escala); os resultados estão em `experimental-results.md`. `scripts/run-battery.ps1`, `scripts/cold-start.ps1`, `scripts/export-azure-metrics.ps1` e `scripts/consolidar-resultados.ps1` foram **TESTADOS** na execução. Pendentes: custo real e valores efetivos de escala do Container App. Decisões marcadas como **[DECISÃO PENDENTE]** dependem do autor.
 
 ## Prazo (informado pelo autor)
 
@@ -15,9 +15,9 @@ Comparar Azure Container Apps e Azure Functions (Flex Consumption) com o mesmo n
 | Mesma carga e mesmo gerador | os mesmos scripts k6 e a mesma máquina para os dois alvos |
 | Sem interferência | os alvos são testados **em sequência**, nunca ao mesmo tempo (compartilham o banco) |
 | Efeito do horário e da ordem | a ordem dos alvos alterna a cada repetição |
-| Recursos equivalentes | Container App com 1 vCPU e 2 GiB (0 a 5 réplicas); Functions com instância de 2.048 MB (1 CPU, segundo a documentação) e máximo de 5 instâncias |
+| Recursos equivalentes | Container App com 1 vCPU e 2 GiB (0 a 5 réplicas); Functions com instância de 2.048 MB (1 CPU, segundo a documentação) e máximo de 5 instâncias. **Não se confirmou na execução:** o Functions escalou a 22 a 31 instâncias com `maximumInstanceCount` 5 (ver `experimental-results.md`, seção 6) |
 | Banco | o mesmo servidor (General Purpose D2ds_v5); suas métricas têm a mesma definição para os dois |
-| Regras de escala | as padrão de cada plataforma, **não ajustadas** (fazem parte da arquitetura); **a registrar** os valores efetivos (`az containerapp show` e `az functionapp scale config show`) |
+| Regras de escala | as padrão de cada plataforma, **não ajustadas** (fazem parte da arquitetura); valores efetivos: Functions (`az functionapp scale config show`, 29/11/2026): `maximumInstanceCount` 5, `instanceMemoryMB` 2048, `alwaysReady` vazio; Container App (`az containerapp show`): **a registrar** |
 | Relógio | sincronizar o relógio do PC com o servidor antes da campanha (desvio medido em 27/11/2026: PC adiantado 3 min 43 s) |
 
 ## O que se compara e o que só se descreve
@@ -31,21 +31,21 @@ Comparar Azure Container Apps e Azure Functions (Flex Consumption) com o mesmo n
 
 1. **Níveis do k6:** `low` (20 por segundo, 2 min), `medium` (100 por segundo, 3 min) e `high` (300 por segundo, 3 min), leitura e escrita; níveis ainda **provisórios** (ADR-023) até a calibração.
 2. **Calibração:** `low` e `medium` de leitura, uma repetição, nos dois alvos; conferir 0 iterações descartadas. Se o PC não sustentar um nível, reduzir esse nível e registrar a limitação.
-3. **Repetições:** 3 por combinação (36 execuções, cerca de **2 h**, medido o tempo real de cada execução na calibração); alternativa de 2 repetições (24 execuções, cerca de 1 h 20 min). **[DECISÃO PENDENTE]**
+3. **Repetições:** 3 por combinação (36 execuções; decisão do autor em 27/11/2026). Tempo real da campanha: 2 h 38 min (20:18:12Z a 22:55:55Z de 28/11/2026).
 4. **Aquecimento:** o `setup` do k6 (verificação e amostragem de ids) acorda o serviço antes da fase de carga; a medição de latência considera só a fase de carga. A subida de réplicas e de instâncias durante a carga **faz parte** do que se mede.
    **Início de cada bloco (repetição e teste):** esperar 8 minutos sem acessar os serviços (`-IdleBetweenBlocksMinutes 8`), para que a carga anterior (que deixa até 5 réplicas no Container App) não contamine o nível `low` seguinte. Na calibração do `high` o Container App voltou a zero cerca de 4 minutos depois do último acesso e o Functions em 1 a 2 minutos; em 25/11 o tempo foi maior; por isso a margem de 8 minutos. Custo: cerca de 40 minutos a mais (campanha de cerca de 2 h 40 min).
 5. **Cold start:** 5 rodadas; em cada uma, 15 minutos sem nenhum acesso, e então 3 requisições seguidas a cada serviço (a primeira é a fria). Os 15 minutos cobrem o tempo que o Container App levou para voltar a zero (cerca de 8 a 10 minutos nos dados de 25/11, `observability.md`). Cerca de 75 minutos de espera, sem uso do PC para acessar as APIs.
-6. **Gerador de carga:** o PC do autor, para os dois alvos, com a limitação registrada (internet doméstica e relógio); uma máquina virtual no Azure na mesma região fica como alternativa se a calibração mostrar saturação do PC. **[DECISÃO PENDENTE]**
+6. **Gerador de carga:** o PC do autor, para os dois alvos, com a limitação registrada (internet doméstica; CPU e rede do PC não medidas). Foi o usado na campanha; uma máquina virtual no Azure na mesma região **não** foi usada.
 7. **Evidência:** `.summary.json` do k6, `execucoes.csv` com o início e o fim em UTC de cada execução, logs, métricas exportadas (`export-azure-metrics.ps1`), custo real e os dados do cold start, tudo em `results\azure` (fora do Git). Depois, apagar o grupo de recursos.
 
-## Scripts (ESCRITOS, não testados)
+## Scripts (TESTADOS na execução de 28 e 29/11/2026)
 
 | Script | Uso |
 |---|---|
 | `run-battery.ps1` | `-DryRun` mostra o plano e a estimativa; `-Levels smoke -Repetitions 1 -Tag teste` é o teste curto (cerca de 5 min); `-Levels low,medium -Tests read -Repetitions 1 -Tag calibracao`; `-Levels high -Tests read,write -Repetitions 1 -Tag calibracao-high`; `-Repetitions 3 -Tag campanha` Para retomar uma campanha interrompida: o mesmo comando com `-StartAt N` (N = número da execução em que parou). |
 | `cold-start.ps1` | `-Rounds 1 -IdleMinutes 1 -Tag cold-teste` é o teste curto; `-Rounds 5 -IdleMinutes 15 -Tag coldstart` Para retomar: `-StartRound N`. |
 | `export-azure-metrics.ps1` | chamado ao fim da campanha; inclui 5 métricas do banco (`tps` veio sem dados e foi removida) |
-| `consolidar-resultados.ps1` | `-Tag <nome>` junta o `execucoes.csv` e os `.summary.json` em `consolidado-por-execucao.csv` e `consolidado-por-grupo.csv` (**ESCRITO, não testado**) |
+| `consolidar-resultados.ps1` | `-Tag <nome>` junta o `execucoes.csv` e os `.summary.json` em `consolidado-por-execucao.csv` e `consolidado-por-grupo.csv` (**TESTADO** na calibração e na campanha) |
 
 ## Resultados dos testes curtos e da calibração (informados pelo autor, 27/11/2026)
 
@@ -90,12 +90,21 @@ Todas com 0% de falhas e checks 100%; todas com código 99 (descartadas e, na le
 **Decisões do autor (27/11/2026):** 3 repetições; campanha principal no sábado, 28/11 (cerca de 2 h); cold start no domingo, 29/11.
 
 
-## Calendário proposto (a ajustar pelo autor)
+## Calendário (previsto e realizado)
 
 | Dia | Atividade |
 |---|---|
 | 27/11 (sexta) | sincronizar o relógio; ligar o banco; teste curto dos dois scripts; calibração |
-| 28/11 (sábado) | campanha principal (cerca de 2 h 30 min) |
-| 29/11 (domingo) | cold start (cerca de 80 min, sem usar o PC para acessar as APIs); exportar métricas; conferir custo |
+| 28/11 (sábado) | campanha principal (**realizada**: 20:18Z a 22:55Z); exportação das métricas (**realizada**) |
+| 28 a 29/11 | cold start (**realizado**; a rodada 2 foi refeita); consulta ao Application Insights; sonda de escala do Functions (**realizadas**). Conferir custo: **pendente** (os dados podem levar cerca de 24 h para aparecer) |
 | 30/11 e 01/12 | análise e escrita dos resultados; parar o banco; decidir o momento de apagar o grupo de recursos |
 | 02/12 | entrega do TCC-I |
+
+## Resultados da campanha, do cold start e da sonda (28 e 29/11/2026)
+
+Resumo; tabelas, observações e limitações em `experimental-results.md`.
+
+- **Campanha:** 36 execuções, todas concluídas e com `.summary.json`. Níveis `low` e leitura `medium` sem falhas e sem descartadas nos dois alvos. Leitura `high`: banco com CPU de cerca de 90% nos dois alvos. Escrita `high`: Container App com 40, 0 e 0 descartadas; Functions com 51, 181 e 16.600.
+- **Cold start (5 rodadas válidas):** primeira requisição média de 23,8 s no Container App (21,1 a 28,0 s) e de 2,0 s no Functions (1,9 a 2,1 s); aquecidas, 37,7 ms e 43,4 ms.
+- **Escala do Functions:** de 22 a 31 instâncias (Application Insights) com `maximumInstanceCount` 5; reproduzida na sonda de 29/11/2026. O experimento **não** manteve capacidade máxima equivalente nos níveis altos; os níveis `low` e a leitura `medium` ficaram dentro de 5 instâncias nos dois alvos.
+- **Ajuste ao desenho:** só a primeira execução de cada bloco parte de zero; as seguintes herdam réplicas e instâncias (30 s de pausa).

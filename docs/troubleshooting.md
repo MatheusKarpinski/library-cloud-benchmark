@@ -143,6 +143,18 @@ Formato: **Sintoma** · **Causa** · **Solução** · **Etapa/data**.
 - **Solução:** consultar o Application Insights sem a extensão, com `az rest` (token para `https://api.applicationinsights.io`); funcionou.
 - **Etapa 9, 25/11/2026.**
 
+## T-024 — Rodada 2 do cold start com `status -1` em todas as requisições
+- **Sintoma:** as 6 requisições da rodada 2 (23:59Z de 28/11/2026) voltaram com `status -1` (sem resposta HTTP): as do Functions em 31 ms, 1 ms e 1 ms; as do Container App em 32 s, 21 s e 21 s; a consulta de métricas do script respondeu `n/d`.
+- **Causa:** não determinada. Os tempos de 1 ms e o `n/d` apontam para falha local (rede, DNS ou login do Azure CLI no PC) naquele momento.
+- **Solução:** refazer só essa rodada: `.\scripts\cold-start.ps1 -Rounds 2 -StartRound 2 -IdleMinutes 15 -Tag coldstart` (o banco precisa estar `Ready`). As linhas novas foram acrescentadas ao mesmo `rodadas.csv`; as linhas com `status -1` ficam no arquivo e são excluídas das estatísticas.
+- **Etapa 10, 28 e 29/11/2026.**
+
+## T-025 — Functions com 22 a 31 instâncias apesar de `maximumInstanceCount` 5; `InstanceCount` mostrava 1
+- **Sintoma:** conexões no banco de 110 a 188 durante o Functions, com 1 a 2 instâncias no Azure Monitor; o Application Insights registrou de 22 a 31 instâncias nas execuções `high` (e 11 a 13 na escrita `medium`).
+- **Causa:** a métrica `InstanceCount` subnotifica a escala (conexões e totais de requisições batem com as instâncias do Application Insights). **Não determinado** por que o app escalou acima de 5: `az functionapp scale config show` informou `maximumInstanceCount` 5, `instanceMemoryMB` 2048 e `alwaysReady` vazio; `DB_POOL_MAX` é 5.
+- **Solução:** não há; contar instâncias pelo Application Insights (`observability.md`) e registrar a divergência como limitação (`experimental-results.md`, seção 6). Reproduzida na sonda de 29/11/2026.
+- **Etapa 10, 28 e 29/11/2026.**
+
 ## Problemas conhecidos (preventivo, ainda sem ocorrência)
 
 - **`Could not find a valid Docker environment` ao rodar `mvn test -Pintegration`:** o Docker Desktop não está aberto ou o motor ainda não iniciou. Abrir o Docker Desktop, aguardar "Engine running" e repetir. Se aparecer `client version ... is too old`, a versão do Testcontainers não corresponde ao Docker instalado; conferir a versão gerenciada pelo BOM com `mvn dependency:tree`.

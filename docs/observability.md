@@ -83,7 +83,16 @@ Leitura dos números:
 - `CpuPercentage` do Functions ficou em 0 mesmo durante os testes: **não é utilizável sem investigar** (causa não determinada). `UsageNanoCores` e `WorkingSetBytes` do Container App e `AverageMemoryWorkingSet` do Functions medem coisas de definição diferente e **não** devem ser comparados diretamente entre os ambientes.
 - Não verificados: dados das métricas `Jvm*`, divisão de `Requests` por código de status e métricas do banco.
 
+## Escala do Functions: `InstanceCount` e Application Insights (TESTADO em 28 e 29/11/2026)
+
+- **Exportação com janela de datas (TESTADA em 28/11/2026):** `export-azure-metrics.ps1 -Start ... -End ...` com a janela da campanha lida de `execucoes.csv` (3 min antes do início, 10 min depois do fim): 18 métricas e o arquivo de metadados, 170 pontos por métrica, de 20:15:12Z a 23:05:55Z, intervalo de 1 minuto, nenhuma falha. A exportação anterior (feita no minuto do fim da campanha) não tinha as últimas execuções por causa do atraso de 1 a 3 minutos do Azure Monitor.
+- **`InstanceCount` subnotifica no Functions:** durante as execuções `high`, o Azure Monitor mostrou 1 a 2 instâncias, enquanto o Application Insights registrou 22 a 31 instâncias distintas (`dcount(cloud_RoleInstance)` na tabela `requests`, por minuto) e o banco registrou 130 a 188 conexões (5 por instância no código, `DB_POOL_MAX=5`). **Não usar `InstanceCount` para contar instâncias**; usar a consulta abaixo. A causa da diferença **não foi determinada**.
+- **Consulta (com `az rest`, sem a extensão do CLI; T-023):** obter o `AppId` do componente (`az rest --method get` na URL do recurso, `properties.AppId`) e enviar a consulta a `https://api.applicationinsights.io/v1/apps/<AppId>/query` com `--resource "https://api.applicationinsights.io"`. Consulta por minuto: `requests | where timestamp between (datetime(...) .. datetime(...)) | summarize instancias=dcount(cloud_RoleInstance), reqs=sum(itemCount) by bin(timestamp, 1m) | order by timestamp asc`. Consulta por instância (primeira e última requisição e total): `... | summarize primeira=min(timestamp), ultima=max(timestamp), reqs=sum(itemCount) by cloud_RoleInstance`. A tabela só tem os minutos em que houve requisição (campanha inteira: 67 minutos com tráfego do Functions).
+- **Dados:** a soma de `reqs` do Application Insights na execução de escrita `high` (161.383) é igual ao total de requisições do k6 (161.383), o que sustenta que as instâncias contadas são simultâneas e reais. Detalhes e a sonda de repetição em `experimental-results.md`, seção 6.
+- **Valores efetivos de escala (Functions, 29/11/2026):** `maximumInstanceCount` 5, `instanceMemoryMB` 2048, `alwaysReady` vazio.
+
 ## Evidência (Etapa 10)
 
 - Guardar, por bateria: o `.summary.json` do k6, as métricas exportadas para o mesmo intervalo (o horário do k6 está em horário local; as métricas, em UTC) e o custo real da ferramenta de custos do Azure (separado de estimativas).
 - Registrar a hora de início e fim de cada bateria.
+- **Guardado em 28 e 29/11/2026 (fora do Git, `results\azure\`):** `campanha\` (36 `.summary.json`, `execucoes.csv`, `meta.json`, `logs\`, `metricas-final\`, `instancias-functions.csv`, consolidados), `coldstart\rodadas.csv` e `sonda-escala\`. Custo real: **pendente**.
