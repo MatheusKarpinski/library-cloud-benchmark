@@ -1,0 +1,9 @@
+﻿medida;container;functions
+rodadas;5,0;5,0
+fria_media_ms;23812,8;2021,4
+fria_mediana_ms;23091,0;2026,0
+fria_min_ms;21082,0;1913,0
+fria_max_ms;27986,0;2112,0
+aquecida_media_ms;37,7;43,4
+aquecida_min_ms;35,0;40,0
+aquecida_max_ms;41,0;49,0
