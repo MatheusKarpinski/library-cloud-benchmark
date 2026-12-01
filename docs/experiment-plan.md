@@ -1,6 +1,6 @@
 # Plano dos experimentos (Etapa 10)
 
-Status: **EXECUTADO e MEDIDO** em 28 e 29/11/2026 (campanha principal, cold start e sonda de escala); os resultados estão em `experimental-results.md`. `scripts/run-battery.ps1`, `scripts/cold-start.ps1`, `scripts/export-azure-metrics.ps1` e `scripts/consolidar-resultados.ps1` foram **TESTADOS** na execução. Pendentes: custo real e valores efetivos de escala do Container App. Decisões marcadas como **[DECISÃO PENDENTE]** dependem do autor.
+Status: **EXECUTADO e MEDIDO** em 28 e 29/11/2026 (campanha principal, cold start e sonda de escala); os resultados estão em `experimental-results.md`. `scripts/run-battery.ps1`, `scripts/cold-start.ps1`, `scripts/export-azure-metrics.ps1` e `scripts/consolidar-resultados.ps1` foram **TESTADOS** na execução. O custo registrado em 30/11/2026 está em `experimental-results.md` (seção 8). Decisões marcadas como **[DECISÃO PENDENTE]** dependem do autor.
 
 ## Prazo (informado pelo autor)
 
@@ -96,7 +96,7 @@ Todas com 0% de falhas e checks 100%; todas com código 99 (descartadas e, na le
 |---|---|
 | 27/11 (sexta) | sincronizar o relógio; ligar o banco; teste curto dos dois scripts; calibração |
 | 28/11 (sábado) | campanha principal (**realizada**: 20:18Z a 22:55Z); exportação das métricas (**realizada**) |
-| 28 a 29/11 | cold start (**realizado**; a rodada 2 foi refeita); consulta ao Application Insights; sonda de escala do Functions (**realizadas**). Conferir custo: **pendente** (os dados podem levar cerca de 24 h para aparecer) |
+| 28 a 29/11 | cold start (**realizado**; a rodada 2 foi refeita); consulta ao Application Insights; sonda de escala do Functions (**realizadas**). Custo: **registrado** em 30/11/2026 (R$ 32,32 no total; ver `experimental-results.md`, seção 8) |
 | 30/11 e 01/12 | análise e escrita dos resultados; parar o banco; decidir o momento de apagar o grupo de recursos |
 | 02/12 | entrega do TCC-I |
 

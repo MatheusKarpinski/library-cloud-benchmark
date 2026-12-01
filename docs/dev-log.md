@@ -160,7 +160,7 @@
 - **Instâncias do Functions:** a consulta ao Application Insights (`instancias-functions.csv`, 67 minutos com tráfego) mostrou 22 a 31 instâncias nas execuções `high` e 11 a 13 na escrita `medium`; a consulta por instância confirmou 31 simultâneas na escrita `high`, repetição 1. `az functionapp scale config show` informou `maximumInstanceCount` 5; `DB_POOL_MAX` 5. A divergência está registrada em T-025 e em `experimental-results.md`.
 - **Sonda de escala (29/11/2026, 02:39Z):** uma execução extra de escrita `high` no Functions; 25 a 30 instâncias de novo; 0% de falhas, 57 descartadas, p95 de 37,2 ms.
 - **Encaminhamento proposto (a confirmar pelo autor):** manter os resultados da campanha e registrar a escala acima do máximo como achado e limitação, sem repetir os testes; elevar o teto do Container App para repetir os níveis altos fica como trabalho futuro.
-- **Pendências:** custo real (Gerenciamento de Custos, depois de cerca de 24 h); `az containerapp show`; parar o banco; revisar os ADR 016, 020, 022 e 023 e decidir 007, 011 e 012; exportar as evidências e decidir o momento de apagar o grupo de recursos; análise e escrita dos resultados para a entrega de 02/12/2026.
+- **Pendências:** custo por dia e por medidor (Gerenciamento de Custos); parar o banco; revisar os ADR 016, 020, 022 e 023 e decidir 007, 011 e 012; exportar as evidências e decidir o momento de apagar o grupo de recursos; análise e escrita dos resultados para a entrega de 02/12/2026.
 
 ## Registro de 29/11/2026 — versões efetivas do ambiente
 
@@ -169,3 +169,9 @@
 - **Escala efetiva do Container App (`az containerapp show --query properties.template.scale`, informado pelo autor):** `minReplicas` 0, `maxReplicas` 5, `rules` nulo (nenhuma regra personalizada; vale a regra de escala padrão da plataforma), `cooldownPeriod` 300 s, `pollingInterval` 30 s. Fecha a pendência do registro dos valores efetivos de escala. Fontes C49 e C50.
 - **Observação:** a extensão `application-insights` do CLI aparece instalada; as consultas ao Application Insights do projeto continuam usando `az rest` (T-023).
 
+## Registro de 30/11/2026 — custo registrado
+
+- **Executado (informado pelo autor):** exportação do relatório do Gerenciamento de Custos (CSV por recurso e por medidor) do grupo `rg-library-tcc`. Um segundo arquivo enviado em seguida é idêntico ao primeiro.
+- **Resultado:** total de R$ 32,32 (US$ 6,01), cerca de 3,0% do crédito de avaliação; banco 75,85%, registro de contêineres 17,51%, execuções do Functions 6,46%, armazenamento 0,18%, Log Analytics menos de 0,01%. **Sem lançamento do Container App.** O arquivo não informa período nem quantidades. Detalhes em `experimental-results.md`, seção 8, e fonte C51.
+- **Correção de leitura:** o máximo de conexões do Container App em duas execuções da repetição 2 (171 e 137) pode refletir conexões de instâncias do Functions da execução anterior (30 s antes), hipótese não verificada; registrado nas notas das tabelas.
+- **Pendências:** custo por dia e por medidor, com quantidades, e verificação da ausência de lançamento do Container App; parar o banco; revisar os ADR 016, 020, 022 e 023 e decidir 007, 011 e 012; exportar as evidências antes de apagar o grupo de recursos.

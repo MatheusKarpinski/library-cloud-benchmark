@@ -55,7 +55,7 @@ Todas as 36 execuções terminaram e gravaram o `.summary.json`. As que saíram 
 | escrita | high (300/s) | Container App | 899,8 | 0,00% | 13 (0–40) | 5 | — | 20,4% | 137 |
 | escrita | high (300/s) | Functions | 803,1 | 0,36% | 5.611 (51–16.600) | 2 | 25–31 | 19,9% | 188 |
 
-Notas da tabela: "Réplicas / instâncias (Azure Monitor)" é o máximo de `Replicas` (Container App) e de `InstanceCount` (Functions) na janela de cada execução (±30 s). **Para o Functions, `InstanceCount` subnotificou** a escala (seção 6): a coluna do Application Insights é a que corresponde às conexões vistas no banco. CPU e conexões do banco são os máximos por minuto na janela de cada execução, o maior entre as 3 repetições.
+Notas da tabela: As conexões do banco são compartilhadas: o máximo do Container App em leitura e escrita `high` da repetição 2 (171 e 137) pode incluir conexões de instâncias do Functions da execução anterior (30 s antes); hipótese **não verificada**; nas demais execuções do Container App o máximo foi de 48 a 71. "Réplicas / instâncias (Azure Monitor)" é o máximo de `Replicas` (Container App) e de `InstanceCount` (Functions) na janela de cada execução (±30 s). **Para o Functions, `InstanceCount` subnotificou** a escala (seção 6): a coluna do Application Insights é a que corresponde às conexões vistas no banco. CPU e conexões do banco são os máximos por minuto na janela de cada execução, o maior entre as 3 repetições.
 
 Latência por repetição, vazão e descartadas de cada execução estão em `consolidado-por-execucao.csv`.
 
@@ -110,9 +110,28 @@ Requisições seguintes (aquecidas, 10 por serviço): Container App 35 a 41 ms (
 - Banco compartilhado e saturado em leitura `high` (CPU cerca de 90%): resultados desse nível refletem também o banco.
 - Capacidade máxima diferente entre os alvos nos níveis altos (seção 6).
 - O banco não foi reposto entre execuções (10.000 a 10.324 livros).
-- Custo **não incluído**: depende da leitura do Gerenciamento de Custos (pendente).
+- Custo por arquitetura **não comparável**: o relatório não traz lançamento do Container App, agrega todas as atividades e não informa quantidades (seção 8).
 
-## 8. Pendências
+## 8. Custo registrado (relatório exportado em 30/11/2026)
 
-- Custo real por recurso (Gerenciamento de Custos; os dados de 28 e 29/11 podem levar cerca de 24 h para aparecer).
+O relatório do Gerenciamento de Custos, exportado em 30/11/2026 para o grupo de recursos `rg-library-tcc`, traz o custo por recurso e por medidor, em reais e em dólares. O arquivo **não informa o intervalo de datas nem as quantidades consumidas**.
+
+| Recurso | Medidor principal | Custo (R$) | Participação (%) |
+|---|---|---|---|
+| PostgreSQL Flexible Server | Computação General Purpose (vCore) | 24,51 | 75,85 |
+| Azure Container Registry | Camada Basic | 5,66 | 17,51 |
+| Azure Functions (Flex Consumption) | Execuções sob demanda | 2,09 | 6,46 |
+| Conta de armazenamento | Operações de armazenamento | 0,06 | 0,18 |
+| Log Analytics | Ingestão de dados | < 0,01 | < 0,01 |
+| Azure Container Apps | Sem lançamento no relatório | — | — |
+| **Total** | | **32,32** (US$ 6,01) | **100,00** |
+
+- O total corresponde a cerca de 3,0% do crédito de avaliação (R$ 1.075,17). O medidor de tempo de execução do Functions aparece com custo zero.
+- **Não há lançamento do Azure Container Apps** nem do seu ambiente. A documentação de cobrança do serviço prevê, no plano de consumo, franquias mensais gratuitas e ausência de cobrança com zero réplicas (C31), mas a razão da ausência neste caso **não foi verificada**.
+- O valor reúne todas as atividades (testes de fumaça, calibração, campanha, cold start e sonda), sem separação por cenário, e não há quantidades por medidor: o custo por cenário ou por mil requisições **não pôde ser calculado**.
+- O banco, componente de maior peso, é compartilhado e não diferencia as plataformas. Em consequência, **o custo por arquitetura não pôde ser comparado** com estes dados.
+
+## 9. Pendências
+
+- Custo por dia e por medidor, com quantidades, e verificação da ausência de lançamento do Container App no relatório.
 - Exportar as evidências antes de apagar o grupo de recursos.

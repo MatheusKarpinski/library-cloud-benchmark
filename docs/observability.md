@@ -95,4 +95,4 @@ Leitura dos números:
 
 - Guardar, por bateria: o `.summary.json` do k6, as métricas exportadas para o mesmo intervalo (o horário do k6 está em horário local; as métricas, em UTC) e o custo real da ferramenta de custos do Azure (separado de estimativas).
 - Registrar a hora de início e fim de cada bateria.
-- **Guardado em 28 e 29/11/2026 (fora do Git, `results\azure\`):** `campanha\` (36 `.summary.json`, `execucoes.csv`, `meta.json`, `logs\`, `metricas-final\`, `instancias-functions.csv`, consolidados), `coldstart\rodadas.csv` e `sonda-escala\`. Custo real: **pendente**.
+- **Guardado em 28 e 29/11/2026 (fora do Git, `results\azure\`):** `campanha\` (36 `.summary.json`, `execucoes.csv`, `meta.json`, `logs\`, `metricas-final\`, `instancias-functions.csv`, consolidados), `coldstart\rodadas.csv` e `sonda-escala\`. Custo real: relatório do Gerenciamento de Custos exportado em 30/11/2026 (`experimental-results.md`, seção 8).

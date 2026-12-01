@@ -100,6 +100,7 @@ Revisar as fontes diretamente antes de citar; as páginas da Microsoft mudam com
 | C48 | Versões efetivas do ambiente (29/11/2026): VS Code 1.148.0; Azure CLI 2.93.0 (extensões `containerapp` 1.3.0b6 e `application-insights` 1.2.3); PowerShell 5.1.19041.6456; Windows 10 Pro build 19045; HikariCP 7.0.2; driver PostgreSQL 42.7.13; Testcontainers 2.0.5; Jackson 3.1.5; Tomcat embutido 11.0.24; PostgreSQL local 17.11 (Debian 17.11-1.pgdg13+2) | Observado na execução (autor) | Saídas de `code --version`, `az version`, `$PSVersionTable`, `mvn dependency:tree` e `SELECT version();` |
 | C49 | Escala efetiva do Container App (29/11/2026): `minReplicas` 0, `maxReplicas` 5, `rules` nulo, `cooldownPeriod` 300 s, `pollingInterval` 30 s; o tempo observado para voltar a zero (cerca de 4 minutos ou mais, `observability.md`) é compatível com um período de resfriamento de 300 s (hipótese **não testada**); o limite de requisições simultâneas da regra de escala padrão **não** foi verificado | Observado na execução (autor) | Saída de `az containerapp show --query properties.template.scale` |
 | C50 | Valores padrão documentados da escala do Container Apps: `cooldownPeriod` de 300 s e `pollingInterval` de 30 s | [DOC] (trechos obtidos por busca em 29/11/2026; as páginas completas **não** foram abertas) | https://learn.microsoft.com/azure/container-apps/scale-app |
+| C51 | Custo registrado (30/11/2026): R$ 32,32 (US$ 6,01) no grupo de recursos; banco 75,85%, registro de contêineres 17,51%, execuções do Functions 6,46%, armazenamento 0,18%; sem lançamento do Container App; o relatório não informa período nem quantidades | Observado na execução (autor) | Relatório do Gerenciamento de Custos exportado em 30/11/2026 |
 
 ## D. Decisões de projeto (não são recomendações da literatura)
 
@@ -113,7 +114,7 @@ Java 21; Maven multi-módulo; JDBC puro; Spring Boot 4.1.1 no container; UUID ge
 
 ## F. Resultados medidos
 
-**Medições de desempenho (28 e 29/11/2026, informadas pelo autor)** — [MEDIDO]: campanha de 36 execuções, cold start de 5 rodadas e uma sonda de escala; resultados, limitações e pontos sem causa determinada em `experimental-results.md` e fontes C44 a C47. Pendente: custo real.
+**Medições de desempenho (28 e 29/11/2026, informadas pelo autor)** — [MEDIDO]: campanha de 36 execuções, cold start de 5 rodadas e uma sonda de escala; resultados, limitações e pontos sem causa determinada em `experimental-results.md` e fontes C44 a C47. Custo: ver C51 (por arquitetura, não comparável).
 
 **Observações funcionais (Etapa 5, 14/11/2026, informado pelo autor)** — [MEDIDO como observação funcional, não de desempenho]:
 - O Azure Functions local (Core Tools 4.16.0, runtime 4.1054.250.26428, JDK Oracle 21.0.9, Windows) executou a API Java 21 com Jackson 3.

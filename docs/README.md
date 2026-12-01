@@ -30,4 +30,4 @@ Legenda de **tipo de afirmação** (classificação adotada neste projeto):
 | [api-reference.md](api-reference.md) | Endpoints | TESTADO manualmente (Etapa 3) |
 | [openapi.yaml](openapi.yaml) | Contrato OpenAPI 3.0 (escrito à mão) | ESCRITO (Etapa 3); consistência básica verificada por teste (Etapa 4) |
 | [observability.md](observability.md) | Monitoramento | TESTADO (Etapa 8; escala do Functions medida na Etapa 10) |
-| [experimental-results.md](experimental-results.md) | Resultados | MEDIDO (campanha, cold start e sonda de 28 e 29/11/2026; custo pendente) |
+| [experimental-results.md](experimental-results.md) | Resultados | MEDIDO (campanha, cold start e sonda de 28 e 29/11/2026; custo registrado em 30/11/2026) |
